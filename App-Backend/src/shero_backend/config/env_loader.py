@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 
 
 BACKEND_DIR = Path(__file__).resolve().parents[3]
+
 ENV_PATH = BACKEND_DIR / ".env"
 
 
@@ -17,7 +18,7 @@ def load_environment():
 
 def get_google_api_key():
     """
-    Retrieve the Google API key from environment variables.
+    Retrieve the Google API key.
     """
     load_environment()
 
