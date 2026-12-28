@@ -1,10 +1,13 @@
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-
+from shero_backend.config.rag_config import (
+    CHUNK_SIZE,
+    CHUNK_OVERLAP
+)
 def chunk_faq(df):
     splitter = RecursiveCharacterTextSplitter(
-        chunk_size=500,
-        chunk_overlap=50
+        chunk_size=CHUNK_SIZE,
+        chunk_overlap=CHUNK_OVERLAP
     )
 
     chunks = []

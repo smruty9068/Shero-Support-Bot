@@ -1,6 +1,7 @@
 from google import genai
 
 from shero_backend.config.env_loader import get_google_api_key
+from shero_backend.config.rag_config import EMBEDDING_MODEL
 
 
 client = genai.Client(
@@ -13,7 +14,7 @@ def generate_embeddings(chunks):
 
     for chunk in chunks:
         result = client.models.embed_content(
-            model="gemini-embedding-001",
+            model=EMBEDDING_MODEL,
             contents=chunk["text"]
         )
 

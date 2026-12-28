@@ -1,52 +1,33 @@
 import chromadb
+from collections import defaultdict
 
-from pathlib import Path
-
-BACKEND_DIR = Path(__file__).resolve().parents[4]
-
-CHROMA_DIR = BACKEND_DIR / "data" / "chroma"
-
-COLLECTION_NAME = "shero-faq-gemini"
+from shero_backend.config.paths import CHROMA_DIR
+from shero_backend.config.rag_config import COLLECTION_NAME
 
 
 def upsert_chunks(chunks, embeddings):
-    """
-    Insert or update FAQ chunks in ChromaDB.
-    """
+    """Insert or update FAQ chunks in ChromaDB."""
 
     if len(chunks) != len(embeddings):
-        raise ValueError(
-            "Number of chunks and embeddings must match."
-        )
+        raise ValueError("Chunks and embeddings count must match.")
 
-    client = chromadb.PersistentClient(
-        path=str(CHROMA_DIR)
-    )
-
+    client = chromadb.PersistentClient(path=str(CHROMA_DIR))
     collection = client.get_or_create_collection(
         name=COLLECTION_NAME,
         embedding_function=None,
-        configuration={
-            "hnsw": {
-                "space": "cosine"
-            }
-        },
+        configuration={"hnsw": {"space": "cosine"}}
     )
 
-    ids = []
-    documents = []
-    metadatas = []
+    counts = defaultdict(int)
+    ids, documents, metadatas = [], [], []
 
-    for index, chunk in enumerate(chunks):
-
+    for chunk in chunks:
         faq_id = str(chunk["faq_id"])
-
-        chunk_id = f"{faq_id}_chunk_{index}"
+        chunk_id = f"{faq_id}_chunk_{counts[faq_id]}"
+        counts[faq_id] += 1
 
         ids.append(chunk_id)
-
         documents.append(chunk["text"])
-
         metadatas.append({
             "faq_id": faq_id,
             "question": chunk["question"],
